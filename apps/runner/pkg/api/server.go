@@ -159,6 +159,13 @@ func (a *ApiServer) Start(ctx context.Context) error {
 		snapshotController.POST("/inspect", controllers.InspectSnapshotInRegistry)
 	}
 
+	// Start WebTransport (QUIC/HTTP/3) proxy server alongside the HTTP server.
+	// This enables WebTransport sessions to be forwarded from the edge proxy
+	// to sandbox containers.
+	if err := a.startWebTransportProxy(); err != nil {
+		a.logger.Error("Failed to start WebTransport proxy, WebTransport will be unavailable", "error", err)
+	}
+
 	a.httpServer = &http.Server{
 		Addr:    fmt.Sprintf(":%d", a.apiPort),
 		Handler: a.router,

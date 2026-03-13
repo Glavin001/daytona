@@ -349,6 +349,13 @@ func (s *server) Start() error {
 
 	go portDetector.Start(context.Background())
 
+	// Start WebTransport (QUIC/HTTP/3) proxy server alongside the HTTP server.
+	// This enables applications using WebTransport (e.g. PhantomScreen) to be
+	// accessed through Daytona preview URLs.
+	if err := s.startWebTransportProxy(); err != nil {
+		s.logger.Error("Failed to start WebTransport proxy, WebTransport will be unavailable", "error", err)
+	}
+
 	s.httpServer = &http.Server{
 		Addr:    fmt.Sprintf(":%d", config.TOOLBOX_API_PORT),
 		Handler: r,

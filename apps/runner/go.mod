@@ -18,6 +18,8 @@ require (
 	github.com/opencontainers/image-spec v1.1.1
 	github.com/orcaman/concurrent-map/v2 v2.0.1
 	github.com/prometheus/client_golang v1.23.2
+	github.com/quic-go/quic-go v0.53.0
+	github.com/quic-go/webtransport-go v0.10.0
 	github.com/samber/slog-gin v1.20.1
 	github.com/shirou/gopsutil/v4 v4.25.12
 	github.com/swaggo/files v1.0.1

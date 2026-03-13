@@ -9,6 +9,8 @@ require (
 	github.com/go-playground/validator/v10 v10.27.0
 	github.com/gorilla/securecookie v1.1.2
 	github.com/joho/godotenv v1.5.1
+	github.com/quic-go/quic-go v0.53.0
+	github.com/quic-go/webtransport-go v0.10.0
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/mssola/useragent v1.0.0
 	github.com/sirupsen/logrus v1.9.3

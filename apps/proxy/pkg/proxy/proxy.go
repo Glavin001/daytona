@@ -162,6 +162,10 @@ func StartProxy(ctx context.Context, config *config.Config) error {
 		cors.New(corsConfig)(ctx)
 	})
 
+	// Advertise HTTP/3 availability via Alt-Svc header so browsers can
+	// discover the QUIC endpoint for WebTransport connections.
+	router.Use(altSvcMiddleware(config.ProxyPort))
+
 	if config.PreviewWarningEnabled {
 		router.Use(proxy.browserWarningMiddleware())
 	}
@@ -234,6 +238,13 @@ func StartProxy(ctx context.Context, config *config.Config) error {
 
 		common_proxy.NewProxyRequestHandler(proxy.GetProxyTarget, nil)(ctx)
 	})
+
+	// Start WebTransport (QUIC/HTTP/3) proxy server alongside the HTTP server.
+	// WebTransport sessions use the same port number but on UDP (QUIC), so
+	// there is no conflict with the TCP-based HTTP server.
+	if err := proxy.StartWebTransportProxy(); err != nil {
+		log.Errorf("Failed to start WebTransport proxy, WebTransport will be unavailable: %v", err)
+	}
 
 	httpServer := &http.Server{
 		Addr:    fmt.Sprintf(":%d", config.ProxyPort),
